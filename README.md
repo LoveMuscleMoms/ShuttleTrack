@@ -54,6 +54,18 @@ gunicorn -w 4 -b 127.0.0.1:5056 "shuttletrack:create_app()"
 python tests/load_check.py http://127.0.0.1:5056 200
 ```
 
+## Static website (GitHub Pages)
+
+`site/` is a browser-only version of ShuttleTrack that GitHub Pages hosts at
+**https://lovemusclemoms.github.io/ShuttleTrack/**. It has the same student and administrator features, with the
+business rules ported to JavaScript (`site/js/services.js`) and the Route Finder ported to `site/js/routefinder.js`
+(it returns the same plans as the Python module for every stop pair). There is no server: each visitor's data is
+saved in their own browser (localStorage), starting from the same sample data as `python -m shuttletrack.seed`.
+"Reset demo data" at the bottom of every page starts over.
+
+Run it locally with `python -m http.server -d site 8000` and open http://127.0.0.1:8000. The `gh-pages` branch
+holds the published copy of `site/`.
+
 ## Deploy (GitHub + Render)
 
 The live site runs on [Render](https://render.com) straight from this GitHub repo. GitHub Pages can only host
