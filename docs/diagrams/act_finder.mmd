@@ -1,0 +1,21 @@
+flowchart TD
+  S((●)) --> A[Student opens Route Finder]
+  A --> B[/Select origin stop and<br/>destination stop or landmark/]
+  B --> C{Missing input or<br/>origin = destination?}
+  C -- yes --> V[Show validation message<br/>next to the field] --> B
+  C -- no --> D[Resolve landmark to its stops]
+  D --> E{Graph cached for today<br/>and network unchanged?}
+  E -- no --> F[Build graph from ACTIVE routes with a<br/>published schedule today<br/>nodes = stop@route · ride + transfer edges]
+  F --> G
+  E -- yes --> G[Add virtual SOURCE / TARGET<br/>run Dijkstra with binary heap]
+  G --> H{Path found?}
+  H -- no --> N[Show 'No shuttle connection is available'<br/>+ related alerts]
+  H -- yes --> I[Group nodes into legs and transfers]
+  I --> J[For each leg: next trip at boarding stop<br/>+ active delay; compute transfer wait]
+  J --> K{Departure left today?}
+  K -- no --> M[Mark leg 'No more departures today'<br/>show next service day/time]
+  K -- yes --> L[Display itinerary: legs, transfers,<br/>leave/arrive, total minutes]
+  M --> L
+  L --> R[Record ROUTE_SEARCH usage event]
+  N --> R
+  R --> E2((◉))

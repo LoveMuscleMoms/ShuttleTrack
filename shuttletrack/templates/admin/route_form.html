@@ -1,0 +1,42 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import field, csrf, error_for %}
+{% block title %}{{ 'Edit route' if route else 'Add route' }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin.routes') }}">‹ Routes</a></p>
+<div class="card" style="max-width: 760px">
+  <h1>{{ 'Edit Route ' ~ route.code if route else 'Add route' }}</h1>
+  {% if message %}<div class="form-error" role="alert">{{ message }}</div>{% endif %}
+  <form method="post" novalidate>
+    {{ csrf() }}
+    <div class="inline-fields">
+      {{ field('code', 'Route code', errors, values.code, hint='Unique, e.g. A or E', attrs='maxlength="10" required') }}
+      {{ field('name', 'Route name', errors, values.name, attrs='maxlength="80" required') }}
+      {{ field('color', 'Display color', errors, values.color or '#1D4ED8', 'color') }}
+    </div>
+    {{ field('description', 'Description', errors, values.description, attrs='maxlength="255"') }}
+    <fieldset>
+      <legend>Ordered stops</legend>
+      <p class="hint">Add at least two stops in the order the shuttle visits them, with the travel minutes from the previous stop (1–120).</p>
+      {{ error_for('stops', errors) }}
+      <ol class="stop-editor" data-stop-editor>
+        {% for s in values.stops %}
+        <li>
+          <span class="seq">{{ loop.index }}</span>
+          <select name="stop_id" aria-label="Stop {{ loop.index }}">
+            <option value="">Choose a stop…</option>
+            {% for st in all_stops %}<option value="{{ st.id }}" {{ 'selected' if s.stop_id|string == st.id|string }}>{{ st.name }}</option>{% endfor %}
+          </select>
+          <input name="minutes" type="number" min="1" max="120" inputmode="numeric" value="{{ '' if loop.first else s.minutes_from_prev }}" aria-label="Minutes from previous stop" {{ 'readonly' if loop.first }} placeholder="{{ 'start' if loop.first else 'min' }}">
+          <span class="btn-row"><button type="button" class="btn small secondary" data-up aria-label="Move up">↑</button><button type="button" class="btn small secondary" data-down aria-label="Move down">↓</button><button type="button" class="btn small secondary" data-remove aria-label="Remove stop">✕</button></span>
+        </li>
+        {% endfor %}
+      </ol>
+      <button type="button" class="btn small secondary" data-add-stop>+ Add stop</button>
+      <noscript><p class="hint">Without JavaScript, leave unused rows empty – they are ignored.</p></noscript>
+    </fieldset>
+    <div class="field"><label class="check"><input id="is_loop" type="checkbox" name="is_loop" value="1" {{ 'checked' if values.is_loop }}> Loop route (returns to the first stop)</label></div>
+    <div data-loop-field>{{ field('loop_back_minutes', 'Minutes from the last stop back to the first', errors, values.loop_back_minutes, 'number', attrs='min="1" max="120"') }}</div>
+    <div class="btn-row"><button class="btn green" type="submit">Save</button><a class="btn secondary" href="{{ url_for('admin.routes') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

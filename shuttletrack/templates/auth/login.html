@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, flashes, csrf, logo %}
+{% block title %}Log in{% endblock %}
+{% block body %}
+<main id="main" class="page narrow">
+  <div class="auth-hero"><span class="logo">{{ logo(34) }}</span><h1>ShuttleTrack</h1><p class="muted">Campus shuttle routes, schedules and arrivals</p></div>
+  <div class="card">
+    <h2>Log in</h2>
+    {{ flashes() }}
+    {% if message %}<div class="form-error" role="alert">{{ message }}</div>{% endif %}
+    <form method="post" action="{{ url_for('auth.login') }}" novalidate data-progress>
+      {{ csrf() }}<input type="hidden" name="next" value="{{ next }}">
+      {{ field('email', 'University e-mail', errors, email, 'email', attrs='autocomplete="username" required') }}
+      {{ field('password', 'Password', errors, '', 'password', attrs='autocomplete="current-password" required') }}
+      <button class="btn block" type="submit">Log in</button>
+    </form>
+    <p class="small muted" style="margin-top:1rem">New to ShuttleTrack? <a href="{{ url_for('auth.register') }}">Create account</a></p>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor U as Student
+  participant B as Browser
+  participant SEC as security.py
+  participant AV as auth_views
+  participant AS as AuthService
+  participant UR as UserRepository
+  participant H as PasswordHasher
+  participant DB as SQLite
+  U->>B: enter e-mail + password, Log in
+  B->>SEC: POST /login (csrf_token)
+  SEC->>SEC: verify CSRF token
+  SEC->>AV: login()
+  AV->>AS: login(email, password)
+  AS->>UR: find_by_email(email)
+  UR->>DB: SELECT … WHERE email = ?
+  DB-->>UR: row
+  UR-->>AS: User
+  AS->>AS: user.is_locked(now)?
+  AS->>H: verify(password, password_hash)
+  H-->>AS: true
+  AS->>UR: record_successful_login(id, now)
+  AS->>AS: audit.usage(LOGIN)
+  AS-->>AV: User
+  AV->>SEC: start_session(user)
+  AV-->>B: 302 → / (Set-Cookie HttpOnly, SameSite=Strict)
+  B-->>U: Routes page

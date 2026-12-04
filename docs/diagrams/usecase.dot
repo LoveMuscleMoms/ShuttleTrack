@@ -1,0 +1,29 @@
+graph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.18, ranksep=0.9, pad=0.25, newrank=true];
+  node [fontname="Helvetica", fontsize=10];
+  edge [color="#64748B"];
+  student [label="Student", shape=none, image="actor.png", labelloc=b, height=1.0, imagescale=true, fixedsize=false];
+  admin   [label="Administrator", shape=none, image="actor.png", labelloc=b, height=1.0];
+  guest   [label="Guest", shape=none, image="actor.png", labelloc=b, height=1.0];
+  clock   [label="«system»\nSystem clock", shape=box, style=rounded, fontsize=9];
+  subgraph cluster_sys { label="ShuttleTrack – Campus Shuttle Management System"; style=rounded; color="#334155"; fontsize=12;
+    node [shape=ellipse, style=filled, fillcolor="#DBEAFE", color="#1D4ED8", width=2.3];
+    uc1 [label="UC-01 Register Account"]; uc2 [label="UC-02 Log In", fillcolor="#F1F5F9", color="#475569"];
+    uc3 [label="UC-03 View Routes"]; uc4 [label="UC-04 View Route Stops"]; uc5 [label="UC-05 View Schedules"];
+    uc6 [label="UC-06 View Estimated\nArrival Times"]; uc7 [label="UC-07 Find Route"]; uc8 [label="UC-08 View Service Alerts"];
+    dj  [label="Compute Shortest Path\n(Dijkstra)", fillcolor="#EDE9FE", color="#7C3AED"];
+    psa [label="Post Service Alert", fillcolor="#F1F5F9", color="#475569"];
+    node [fillcolor="#DCFCE7", color="#15803D"];
+    uc9 [label="UC-09 Manage Routes"]; uc10 [label="UC-10 Manage Stops"]; uc11 [label="UC-11 Create &\nPublish Schedule"];
+    uc12 [label="UC-12 Assign Shuttle\n& Driver"]; uc13 [label="UC-13 Report &\nBroadcast Delay"]; uc14 [label="UC-14 Disable /\nRe-enable Route"];
+    uc15 [label="UC-15 View Usage Statistics"];
+  }
+  guest -- uc1; student -- uc2; admin -- uc2;
+  student -- {uc3 uc5 uc6 uc7 uc8};
+  admin -- {uc9 uc10 uc11 uc12 uc13 uc15};
+  clock -- uc8 [style=dashed];
+  edge [style=dashed, dir=forward, arrowhead=open, fontsize=8, fontname="Helvetica", fontcolor="#475569"];
+  uc7 -- dj [label="«include»"]; uc13 -- psa [label="«include»"]; uc14 -- psa [label="«include»"];
+  uc4 -- uc3 [label="«extend»"]; uc14 -- uc9 [label="«extend»"];
+  {rank=same; student; guest}
+}

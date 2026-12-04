@@ -1,0 +1,117 @@
+classDiagram
+  direction LR
+  class User {
+    +int id
+    +str full_name
+    +str email
+    -str password_hash
+    +str role
+    +bool is_active
+    -int failed_attempts
+    -datetime locked_until
+    +datetime last_login
+    +is_admin() bool
+    +is_locked(now) bool
+    +to_public() dict
+  }
+  class Route {
+    +int id
+    +str code
+    +str name
+    +str color
+    +str description
+    +bool is_loop
+    +str status
+    +str disabled_reason
+    +datetime expected_restore_at
+    +List~RouteStop~ stops
+    +is_active() bool
+    +is_disabled() bool
+    +cumulative_minutes() dict
+    +run_minutes() int
+    +serves_stop(stop_id) bool
+    +loop_back_minutes() int
+  }
+  class RouteStop {
+    +int route_id
+    +int stop_id
+    +str stop_name
+    +int sequence_no
+    +int minutes_from_prev
+  }
+  class Stop {
+    +int id
+    +str name
+    +str description
+    +float latitude
+    +float longitude
+    +List~str~ landmark_tags
+  }
+  class Schedule {
+    +int id
+    +int route_id
+    +List~int~ days_of_week
+    +str effective_from
+    +str effective_to
+    +str status
+    +int replaces_schedule_id
+    +List~str~ trips
+    +is_published() bool
+    +runs_on(date, dow) bool
+    +overlaps(other) bool
+    +departure_minutes() List~int~
+  }
+  class Shuttle {
+    +int id
+    +str vehicle_no
+    +int capacity
+    +bool in_service
+  }
+  class Driver {
+    +int id
+    +str full_name
+    -str phone
+    +bool is_active
+  }
+  class Assignment {
+    +int id
+    +int route_id
+    +int shuttle_id
+    +int driver_id
+    +str service_date
+    +str start_time
+    +str end_time
+    +overlaps(other) bool
+    +covers(minutes) bool
+  }
+  class ServiceAlert {
+    +int id
+    +int route_id
+    +str type
+    +int delay_minutes
+    +str message
+    +datetime starts_at
+    +datetime expires_at
+    +datetime ended_at
+    +is_active(now) bool
+    +is_delay() bool
+  }
+  class UsageEvent {
+    +int user_id
+    +str event_type
+    +datetime created_at
+    +int route_id
+    +int origin_stop_id
+    +str destination_label
+    +bool path_found
+  }
+  Route "1" *-- "2..*" RouteStop : ordered stops
+  RouteStop "*" --> "1" Stop : refers to
+  Route "1" *-- "0..*" Schedule : has
+  Schedule "0..1" --> "0..1" Schedule : replaces
+  Route "1" o-- "0..*" Assignment
+  Assignment "*" --> "1" Shuttle
+  Assignment "*" --> "1" Driver
+  Route "0..1" -- "0..*" ServiceAlert : about
+  User "1" --> "0..*" ServiceAlert : creates (admin)
+  User "0..1" --> "0..*" UsageEvent : generates

@@ -1,0 +1,8 @@
+{# Alert banner on every student page (FR-6.1, UI-4) – refreshed every 60 s #}
+{% if banner_alerts %}{% set a = banner_alerts[0] %}
+<a class="alert-banner {{ 'disruption' if a.type == 'DISRUPTION' }}" href="{{ url_for('student.alerts') }}" role="status">
+  <span aria-hidden="true">⚠</span>
+  <span>{% if a.type == 'DISRUPTION' %}<strong>{{ a.message }}</strong>{% else %}<strong>{% if a.route_code %}Route {{ a.route_code }}{% else %}Notice{% endif %}{% if a.type == 'DELAY' %} delayed ~{{ a.delay_minutes }} min{% endif %}:</strong> {{ a.message }}{% endif %}</span>
+  {% if banner_alerts|length > 1 %}<span class="more">+{{ banner_alerts|length - 1 }} more</span>{% endif %}
+</a>
+{% endif %}

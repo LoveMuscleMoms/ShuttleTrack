@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, flashes, csrf %}
+{% block body %}
+<header class="topbar admin">
+  <a class="brand" href="{{ url_for('admin.dashboard') }}">{{ logo() }} ShuttleTrack Admin</a>
+  <nav aria-label="Account">
+    <a href="{{ url_for('student.routes') }}" class="desktop-only">Student view</a>
+    <span class="user-chip">{{ current_user.full_name }}</span>
+    <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="linklike" type="submit">Log out</button></form>
+  </nav>
+</header>
+<div class="admin-shell">
+  <nav class="side-nav" aria-label="Administration">
+    {% for key, label, ep in [('dashboard','Dashboard','admin.dashboard'), ('routes','Routes','admin.routes'), ('stops','Stops','admin.stops'), ('schedules','Schedules','admin.schedules'), ('fleet','Shuttles & Drivers','admin.fleet'), ('alerts','Alerts / Delays','admin.alerts'), ('statistics','Statistics','admin.statistics'), ('audit','Audit log','admin.audit')] %}
+    <a href="{{ url_for(ep) }}" class="{{ 'current' if active == key }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <main id="main" class="admin-main">
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

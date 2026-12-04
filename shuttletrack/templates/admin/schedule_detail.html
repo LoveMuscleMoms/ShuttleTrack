@@ -1,0 +1,25 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import badge, code, csrf %}
+{% block title %}Schedule #{{ s.id }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin.schedules') }}">‹ Schedules</a></p>
+<div class="card">
+  <div class="card-head">
+    <div class="row">{{ code(route.code, route.color) }}<div><h1>Schedule #{{ s.id }} · Route {{ route.code }}</h1>
+      <div class="muted small">{% include 'admin/_days.html' %} · {{ fmt_date(s.effective_from) }} – {{ fmt_date(s.effective_to) }} · {{ s.trips|length }} trips</div></div></div>
+    {{ badge(s.status, s.status|capitalize) }}
+  </div>
+  {% if s.replaces_schedule_id %}<p class="small">Replaces published schedule #{{ s.replaces_schedule_id }} when published.</p>{% endif %}
+  <div class="btn-row" style="margin-bottom:1rem">
+    {% if s.status == 'DRAFT' %}
+      <form method="post" action="{{ url_for('admin.schedule_publish', schedule_id=s.id) }}">{{ csrf() }}<button class="btn green" type="submit">Publish</button></form>
+      <a class="btn secondary" href="{{ url_for('admin.schedule_form', schedule_id=s.id) }}">Edit draft</a>
+      <form method="post" action="{{ url_for('admin.schedule_delete', schedule_id=s.id) }}">{{ csrf() }}<button class="btn secondary" type="submit" data-confirm="Delete this draft schedule?">Delete draft</button></form>
+    {% elif s.status == 'PUBLISHED' %}
+      <a class="btn secondary" href="{{ url_for('admin.schedule_form', schedule_id=s.id) }}">Edit (creates new draft)</a>
+    {% endif %}
+  </div>
+  <div class="table-wrap"><table class="timetable"><thead><tr><th>Stop</th>{% for t in grid.trips %}<th>{{ loop.index }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in grid.rows %}<tr><th scope="row">{{ row.stop_name }}</th>{% for c in row.times %}<td>{{ c.label }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

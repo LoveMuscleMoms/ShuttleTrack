@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor S as Student
+  participant B as Browser (app.js)
+  participant V as student_views
+  participant ARR as ArrivalService
+  participant TT as TimetableService
+  participant RR as RouteRepository
+  participant SR as ScheduleRepository
+  participant AR as AlertRepository
+  S->>B: select stop "Main Gate"
+  B->>V: GET /stops/3
+  V->>ARR: arrivals_at_stop(3)
+  ARR->>RR: find_all() (routes + ordered stops)
+  ARR->>TT: published_by_route(today)
+  TT->>SR: find_published_for_date(date, dow)
+  ARR->>AR: find_active(now) → delay minutes per route
+  loop each route serving the stop
+    ARR->>ARR: evaluate() – decision table R1–R5
+    ARR->>TT: times_at_stop(route, schedule, stop)
+    Note right of ARR: ETA = departure + cumulative minutes + delay
+  end
+  ARR-->>V: {routes: [label, next 3 ETAs]}
+  V-->>B: HTML page
+  loop every 60 s while open
+    B->>V: GET /stops/3?partial=1
+    V-->>B: refreshed arrivals fragment
+  end

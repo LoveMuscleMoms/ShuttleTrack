@@ -1,0 +1,20 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.4, ranksep=0.7, pad=0.3];
+  node  [shape=box3d, style=filled, fontname="Helvetica", fontsize=10, fillcolor="#F8FAFC", color="#64748B"];
+  edge  [fontname="Helvetica", fontsize=9, color="#475569"];
+  subgraph cluster_c { label="«device» Client devices"; style="rounded,dashed"; color="#94A3B8";
+    phone [label="Student phone\n(Chrome / Safari, ≥ 360 px)"];
+    pc    [label="Office desktop\n(Chrome / Edge / Firefox)"];
+  }
+  subgraph cluster_s { label="«node» Linux host (campus VM or cloud – TBD-5)"; style="rounded"; color="#334155";
+    nginx [label="«execution env»\nNginx reverse proxy\nTLS 1.2+ termination\nHTTP → HTTPS redirect\nstatic files", fillcolor="#DBEAFE", color="#1D4ED8"];
+    app   [label="«execution env»\nGunicorn WSGI server\n(4 worker processes)\n«artifact» shuttletrack\nPython 3.11 + Flask 3", fillcolor="#DCFCE7", color="#15803D"];
+    dbf   [label="«artifact»\nshuttletrack.db\n(SQLite, WAL mode)", shape=cylinder, fillcolor="#FEF9C3", color="#A16207"];
+    cron  [label="«cron»\ndaily backup (7 kept)\naudit-log purge (90 d)", shape=note, fillcolor="#FFFFFF"];
+  }
+  phone -> nginx [label="HTTPS :443\nHTML / JSON"];
+  pc    -> nginx [label="HTTPS :443"];
+  nginx -> app   [label="HTTP :8000\n(localhost only)"];
+  app   -> dbf   [label="sqlite3\n(file I/O)"];
+  cron  -> dbf   [style=dashed, arrowhead=open];
+}

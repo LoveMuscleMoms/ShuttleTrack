@@ -1,0 +1,55 @@
+{% extends "student/base_student.html" %}
+{% from "macros.html" import code, csrf, error_for %}
+{% block title %}Route Finder{% endblock %}
+{% block content %}
+<div class="grid-2">
+<div class="card">
+  <h1>Find a route</h1>
+  {% if message %}<div class="form-error" role="alert">{{ message }}</div>{% endif %}
+  <form method="post" action="{{ url_for('student.finder') }}" novalidate data-progress>
+    {{ csrf() }}
+    <div class="field"><label for="origin">From</label>
+      <select id="origin" name="origin" {% if errors.origin %}aria-invalid="true"{% endif %}>
+        <option value="">Choose a stop…</option>
+        {% for s in options.stops %}<option value="{{ s.id }}" {{ 'selected' if origin == s.id|string }}>{{ s.name }}</option>{% endfor %}
+      </select>{{ error_for('origin', errors) }}</div>
+    <div class="field"><label for="destination">To</label>
+      <select id="destination" name="destination" {% if errors.destination %}aria-invalid="true"{% endif %}>
+        <option value="">Choose a destination…</option>
+        <optgroup label="Places">{% for l in options.landmarks %}<option value="landmark:{{ l }}" {{ 'selected' if destination == 'landmark:' ~ l }}>{{ l }}</option>{% endfor %}</optgroup>
+        <optgroup label="Stops">{% for s in options.stops %}<option value="stop:{{ s.id }}" {{ 'selected' if destination == 'stop:' ~ s.id }}>{{ s.name }}</option>{% endfor %}</optgroup>
+      </select>{{ error_for('destination', errors) }}</div>
+    <button class="btn block" type="submit">Find best route</button>
+  </form>
+</div>
+<div>
+{% if result and result.found %}
+  <div class="itinerary" aria-live="polite">
+    <div class="summary">
+      <span class="big">{% if result.timed %}≈ {{ result.total_minutes }} min{% else %}{{ result.total_minutes }} min ride{% endif %}</span>
+      <span>{{ result.transfer_count }} transfer{{ '' if result.transfer_count == 1 else 's' }}</span>
+      {% if result.timed %}<span class="muted">Leave {{ result.depart_at }} · arrive {{ result.arrive_at }}</span>{% endif %}
+    </div>
+    <ol>
+      {% for leg in result.legs %}
+        {% if not loop.first %}<li class="transfer"><span aria-hidden="true">⇄</span><span>Transfer at <strong>{{ leg.from_stop }}</strong> to Route {{ leg.route_code }}{% if leg.transfer_wait is not none %}, wait ≈ {{ leg.transfer_wait }} min{% endif %}</span></li>{% endif %}
+        <li class="leg">{{ code(leg.route_code, leg.color) }}<div>
+          <strong>Route {{ leg.route_code }} – {{ leg.route_name }}</strong>
+          <div>{{ leg.from_stop }} → {{ leg.to_stop }}</div>
+          <div class="small muted">{% if leg.departure %}Departs {{ leg.departure }} · arrives {{ leg.arrival }} · {% endif %}{{ leg.ride_minutes }} min, {{ leg.stops }} stop{{ '' if leg.stops == 1 else 's' }}{% if leg.delay %} · <span class="badge warn">Delayed +{{ leg.delay }} min</span>{% endif %}</div>
+          {% if leg.no_more_today %}<div class="small"><strong>No more departures today.</strong></div>{% endif %}
+        </div></li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% if result.message %}<div class="flash warning" style="margin-top:.75rem">{{ result.message }}</div>{% endif %}
+  <p class="note" style="margin-top:.5rem">{{ result.note }}</p>
+{% elif result %}
+  <div class="card"><h2>No route found</h2><p>{{ result.message }}</p>
+    {% for a in result.alerts %}<div class="flash {{ 'error' if a.type == 'DISRUPTION' else 'warning' }}">{{ a.message }}</div>{% endfor %}</div>
+{% else %}
+  <div class="card"><h2>How it works</h2><p class="muted">Choose where you are and where you want to go. ShuttleTrack finds the fastest shuttle connection right now, including any transfer between routes.</p></div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

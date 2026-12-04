@@ -1,0 +1,32 @@
+{% extends "student/base_student.html" %}
+{% from "macros.html" import badge, code %}
+{% block title %}Route {{ r.code }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('student.routes') }}">‹ All routes</a></p>
+<div class="card">
+  <div class="card-head">
+    <div class="row">{{ code(r.code, r.color) }}<div><h1>{{ r.name }}</h1><div class="muted small">{{ r.description or '' }}</div></div></div>
+    {{ badge(r.status, r.status_label) }}
+  </div>
+  {% if r.status == 'NOT_IN_SERVICE' %}
+    <div class="flash error" role="alert"><strong>Not in service</strong> – {{ r.reason }}</div>
+  {% elif not r.has_service_today %}
+    <div class="flash info">No service today.</div>
+  {% endif %}
+  {% for a in r.alerts if a.type == 'DELAY' %}<div class="flash warning">Delayed +{{ a.delay_minutes }} min – {{ a.message }}</div>{% endfor %}
+  <h2>Stops</h2>
+  <ol class="stop-line" style="--route: {{ r.color }}">
+    {% for s in r.stops %}
+    <li>
+      <a class="stop-name" href="{{ url_for('student.stop_arrivals', stop_id=s.stop_id) }}">{{ s.stop_name }}</a>
+      <div class="meta">
+        {% if loop.first %}Start{% else %}+{{ s.minutes_from_prev }} min from previous · {{ s.cumulative }} min from start{% endif %}
+        {% if s.next_estimated %} · next {% if s.next_estimated != s.next_scheduled %}<strong>{{ s.next_estimated }}</strong> <s>{{ s.next_scheduled }}</s>{% else %}<strong>{{ s.next_scheduled }}</strong>{% endif %}{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if r.is_loop %}<p class="note">Loop route – returns to {{ r.stops[0].stop_name }} after {{ r.loop_back_minutes }} min.</p>{% endif %}
+  <div class="btn-row"><a class="btn secondary" href="{{ url_for('student.schedules', route=r.id) }}">View full schedule</a><a class="btn secondary" href="{{ url_for('student.finder') }}">Plan a trip</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "student/base_student.html" %}
+{% block title %}{{ a.stop.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('student.stops') }}">‹ All stops</a></p>
+<div class="card">
+  <h1>{{ a.stop.name }}</h1>
+  <p class="note">{{ a.note }}</p>
+  <div id="arrivals" data-refresh="{{ a.refresh_seconds }}" data-url="{{ url_for('student.stop_arrivals', stop_id=a.stop.id, partial=1) }}" aria-live="polite">
+    {% include "student/_arrivals.html" %}
+  </div>
+</div>
+{% endblock %}

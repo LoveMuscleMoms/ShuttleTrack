@@ -1,0 +1,21 @@
+# Render Blueprint: connect this GitHub repo at https://dashboard.render.com/blueprints
+# and Render builds and hosts ShuttleTrack, redeploying on every push to main.
+services:
+  - type: web
+    name: shuttletrack
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --preload -w 2 -b 0.0.0.0:$PORT wsgi:app
+    healthCheckPath: /login
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: SHUTTLETRACK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE
+        value: instance/shuttletrack.db
+      - key: ALLOWED_EMAIL_DOMAINS
+        value: uncp.edu,bravemail.uncp.edu

@@ -1,0 +1,17 @@
+flowchart TD
+  S((●)) --> A[User opens ShuttleTrack / selects Log in]
+  A --> B[System shows log-in form]
+  B --> C[/User enters e-mail and password/]
+  C --> D{Account locked?}
+  D -- yes --> L[Show 'Too many failed attempts.<br/>Try again in n minutes'] --> E((◉))
+  D -- no --> F{Credentials match<br/>stored scrypt hash?}
+  F -- no --> G[Increment failed-attempt counter]
+  G --> H{5th consecutive failure?}
+  H -- yes --> I[Lock account for 15 minutes] --> L
+  H -- no --> J[Show 'Invalid e-mail or password'] --> C
+  F -- yes --> K[Reset counter · new session<br/>record LOGIN usage event]
+  K --> M{Role?}
+  M -- STUDENT --> N[Student home – Routes]
+  M -- ADMIN --> O[Admin dashboard]
+  N --> E
+  O --> E

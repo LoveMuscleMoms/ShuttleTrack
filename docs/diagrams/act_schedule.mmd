@@ -1,0 +1,19 @@
+flowchart TD
+  S((●)) --> A[Admin selects New schedule]
+  A --> B[/Choose route, days, effective dates/]
+  B --> C{Trip entry mode}
+  C -- generate --> D[/First, last departure + frequency/]
+  C -- list --> E[/Type departure times/]
+  D --> F{Valid?<br/>last ≥ first · 5–240 min · HH:MM}
+  E --> F
+  F -- no --> X[Show field errors] --> B
+  F -- yes --> G[Preview timetable with times at every stop]
+  G --> H[Save draft – status DRAFT]
+  H --> I[Admin selects Publish]
+  I --> J{Overlaps another PUBLISHED schedule<br/>same route · shared weekday · dates intersect?}
+  J -- yes --> K[Refuse and name the conflicting schedule] --> E2((◉))
+  J -- no --> L[In one transaction: archive the schedule it replaces<br/>and mark this one PUBLISHED]
+  L --> M[Invalidate Route Finder cache · audit log]
+  M --> N{Route disabled?}
+  N -- yes --> O[Warn: not used until re-enabled] --> E2
+  N -- no --> P[Students see the timetable] --> E2

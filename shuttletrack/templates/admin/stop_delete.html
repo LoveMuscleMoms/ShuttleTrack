@@ -1,0 +1,16 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Delete stop{% endblock %}
+{% block content %}
+<div class="card confirm" role="alertdialog" aria-labelledby="t">
+  <h1 id="t">Delete stop “{{ stop.name }}”?</h1>
+  {% if used_by %}
+    <p><strong>This stop cannot be deleted</strong> because these routes use it. Remove it from them first:</p>
+    <ul>{% for r in used_by %}<li><a href="{{ url_for('admin.route_edit', route_id=r.route_id) }}">Route {{ r.code }} – {{ r.name }}</a></li>{% endfor %}</ul>
+    <a class="btn secondary" href="{{ url_for('admin.stops') }}">Back to stops</a>
+  {% else %}
+    <p>The stop is not used by any route. This cannot be undone.</p>
+    <form method="post">{{ csrf() }}<div class="btn-row"><a class="btn secondary" href="{{ url_for('admin.stops') }}">Cancel</a><button class="btn danger" type="submit">Delete stop</button></div></form>
+  {% endif %}
+</div>
+{% endblock %}

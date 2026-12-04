@@ -1,0 +1,37 @@
+classDiagram
+  direction LR
+  class Exception
+  class AppError {
+    +int status
+    +str code
+    +str message
+    +dict fields
+    +dict details
+    +to_dict() dict
+  }
+  class ValidationError { status = 400 }
+  class AuthenticationError { status = 401 }
+  class ForbiddenError { status = 403 }
+  class NotFoundError { status = 404 }
+  class ConflictError { status = 409 }
+  class AccountLockedError { status = 423 }
+  class Validator {
+    +dict data
+    +dict errors
+    +required(field, label)
+    +string(field, label, max_len, min_len)
+    +integer(field, label, lo, hi)
+    +number(field, label, lo, hi)
+    +time(field, label)
+    +date(field, label)
+    +fail(field, message)
+    +raise_if_invalid()
+  }
+  Exception <|-- AppError
+  AppError <|-- ValidationError
+  AppError <|-- AuthenticationError
+  AppError <|-- ForbiddenError
+  AppError <|-- NotFoundError
+  AppError <|-- ConflictError
+  AppError <|-- AccountLockedError
+  Validator ..> ValidationError : raises

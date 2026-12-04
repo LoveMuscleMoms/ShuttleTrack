@@ -1,0 +1,14 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Delete route{% endblock %}
+{% block content %}
+<div class="card confirm" role="alertdialog" aria-labelledby="t">
+  <h1 id="t">Delete Route {{ p.route.code }} – {{ p.route.name }}?</h1>
+  <p>This permanently deletes the route and everything that depends on it:</p>
+  <ul><li>{{ p.schedules }} schedule(s) and their trips</li><li>{{ p.assignments }} shuttle/driver assignment(s)</li><li>{{ p.alerts }} service alert(s)</li></ul>
+  <p class="muted small">To take a route out of service temporarily, use <a href="{{ url_for('admin.route_disable', route_id=p.route.id) }}">Disable</a> instead.</p>
+  <form method="post">{{ csrf() }}<input type="hidden" name="confirm" value="yes">
+    <div class="btn-row"><a class="btn secondary" href="{{ url_for('admin.routes') }}">Cancel</a><button class="btn danger" type="submit">Delete route</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, csrf, logo %}
+{% block title %}Create account{% endblock %}
+{% block body %}
+<main id="main" class="page narrow">
+  <div class="auth-hero"><span class="logo">{{ logo(34) }}</span><h1>ShuttleTrack</h1></div>
+  <div class="card">
+    <h2>Create account</h2>
+    {% if message %}<div class="form-error" role="alert">{{ message }}{% if errors.get('email', '').startswith('An account') %} <a href="{{ url_for('auth.login', email=values.email) }}">Log in instead</a>{% endif %}</div>{% endif %}
+    <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+      {{ csrf() }}
+      {{ field('full_name', 'Full name', errors, values.full_name, attrs='autocomplete="name" required') }}
+      {{ field('email', 'University e-mail', errors, values.email, 'email', hint='Use your @uncp.edu address.', attrs='autocomplete="email" required') }}
+      {{ field('password', 'Password', errors, '', 'password', hint='At least 8 characters with a letter and a digit.', attrs='autocomplete="new-password" required') }}
+      {{ field('confirm_password', 'Confirm password', errors, '', 'password', attrs='autocomplete="new-password" required') }}
+      <button class="btn block" type="submit">Register</button>
+    </form>
+    <p class="small muted" style="margin-top:1rem">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    <p class="small muted">ShuttleTrack stores your name, university e-mail and anonymous usage counts only. <a href="{{ url_for('student.help_page') }}#privacy">Privacy notice</a></p>
+  </div>
+</main>
+{% endblock %}

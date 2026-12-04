@@ -1,0 +1,48 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import field, csrf, error_for %}
+{% block title %}{{ 'Edit schedule' if existing else 'New schedule' }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin.schedules') }}">‹ Schedules</a></p>
+<div class="card" style="max-width: 760px">
+  <h1>{{ 'Edit schedule #' ~ existing.id if existing else 'New schedule' }}</h1>
+  {% if existing and existing.status == 'PUBLISHED' %}<div class="flash info">This schedule is published. Your changes are saved as a new draft; students keep seeing the current version until you publish the new one.</div>{% endif %}
+  {% if message %}<div class="form-error" role="alert">{{ message }}</div>{% endif %}
+  <form method="post" novalidate data-progress>
+    {{ csrf() }}
+    <div class="field"><label for="route_id">Route</label>
+      <select id="route_id" name="route_id" {{ 'disabled' if existing }} {% if errors.route_id %}aria-invalid="true"{% endif %}>
+        <option value="">Choose a route…</option>
+        {% for r in routes %}<option value="{{ r.id }}" {{ 'selected' if values.route_id == r.id|string }}>{{ r.code }} – {{ r.name }}</option>{% endfor %}
+      </select>{{ error_for('route_id', errors) }}</div>
+    <fieldset><legend>Days of operation</legend>
+      <div class="days">{% for d in [1,2,3,4,5,6,0] %}<label><input type="checkbox" name="days_of_week" value="{{ d }}" {{ 'checked' if d|string in (values.days_of_week or []) }}><span>{{ WEEKDAYS_SHORT[d] }}</span></label>{% endfor %}</div>
+      {{ error_for('days_of_week', errors) }}</fieldset>
+    <div class="inline-fields">
+      {{ field('effective_from', 'Effective from', errors, values.effective_from, 'date') }}
+      {{ field('effective_to', 'Effective to', errors, values.effective_to, 'date') }}
+    </div>
+    <fieldset><legend>Trips</legend>
+      <div class="row" style="margin-bottom:.6rem">
+        <label class="check"><input type="radio" name="mode" value="generate" {{ 'checked' if values.mode != 'list' }}> Generate from frequency</label>
+        <label class="check"><input type="radio" name="mode" value="list" {{ 'checked' if values.mode == 'list' }}> Enter departure times</label>
+      </div>
+      <div data-mode="generate" class="inline-fields">
+        {{ field('first', 'First departure', errors, values.first, 'time') }}
+        {{ field('last', 'Last departure', errors, values.last, 'time') }}
+        {{ field('frequency', 'Every (minutes)', errors, values.frequency, 'number', hint='5–240', attrs='min="5" max="240"') }}
+      </div>
+      <div data-mode="list" class="field"><label for="trips">Departure times from the first stop</label>
+        <textarea id="trips" name="trips" placeholder="07:00 07:30 08:00" {% if errors.trips %}aria-invalid="true"{% endif %}>{{ values.trips or '' }}</textarea>
+        <div class="hint">24-hour HH:MM, separated by spaces or commas.</div>{{ error_for('trips', errors) }}</div>
+    </fieldset>
+    <div class="btn-row"><button class="btn secondary" type="submit" name="action" value="preview">Preview timetable</button><button class="btn green" type="submit" name="action" value="save">Save draft</button></div>
+  </form>
+</div>
+{% if preview %}
+<div class="card">
+  <h2>Preview · {{ preview.trip_count }} trips on Route {{ preview.route.code }}</h2>
+  <div class="table-wrap"><table class="timetable"><thead><tr><th>Stop</th>{% for t in preview.grid.trips %}<th>{{ loop.index }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in preview.grid.rows %}<tr><th scope="row">{{ row.stop_name }}</th>{% for c in row.times %}<td>{{ c.label }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</div>
+{% endif %}
+{% endblock %}

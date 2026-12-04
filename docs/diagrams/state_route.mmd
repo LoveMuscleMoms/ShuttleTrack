@@ -1,0 +1,11 @@
+stateDiagram-v2
+  direction LR
+  [*] --> ACTIVE : create
+  ACTIVE --> DELAYED_view : active DELAY alert
+  DELAYED_view --> ACTIVE : alert ends / expires
+  ACTIVE --> DISABLED : disable [reason] / post DISRUPTION
+  DELAYED_view --> DISABLED : disable [reason]
+  DISABLED --> ACTIVE : re-enable / end DISRUPTION
+  ACTIVE --> [*] : delete (confirmed)
+  DISABLED --> [*] : delete (confirmed)
+  state "Delayed (+n min) – derived" as DELAYED_view

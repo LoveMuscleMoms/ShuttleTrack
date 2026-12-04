@@ -1,0 +1,25 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.45, ranksep=0.9, pad=0.25];
+  node [shape=ellipse, style=filled, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=10];
+  SRC [label="SOURCE\n(origin:\nStudent Center)", shape=box, style="rounded,dashed", fillcolor="#FFFFFF"];
+  TGT [label="TARGET\n(destination:\nWalmart)", shape=box, style="rounded,dashed", fillcolor="#FFFFFF"];
+  a1 [label="Student Center\n@A", fillcolor="#DBEAFE", color="#1D4ED8"];
+  a2 [label="Library\n@A", fillcolor="#DBEAFE", color="#1D4ED8"];
+  a3 [label="Main Gate\n@A", fillcolor="#DBEAFE", color="#1D4ED8"];
+  b2 [label="Library\n@B", fillcolor="#FEF3C7", color="#B45309"];
+  b4 [label="Walmart\n@B", fillcolor="#FEF3C7", color="#B45309"];
+  c3 [label="Main Gate\n@C", fillcolor="#D1FAE5", color="#047857"];
+  c4 [label="Walmart\n@C", fillcolor="#D1FAE5", color="#047857"];
+  SRC -> a1 [label="0", style=dashed];
+  a1 -> a2 [label="4", color="#1D4ED8", penwidth=2.5];
+  a2 -> a3 [label="4", color="#1D4ED8", penwidth=2.5];
+  a2 -> b2 [label="transfer 5", style=dotted, dir=both];
+  a3 -> c3 [label="transfer 5", style=dotted, dir=both, color="#DC2626", penwidth=2.5];
+  b2 -> b4 [label="27", color="#B45309"];
+  c3 -> c4 [label="18", color="#047857", penwidth=2.5];
+  b4 -> TGT [label="0", style=dashed];
+  c4 -> TGT [label="0", style=dashed, penwidth=2.5];
+  {rank=same; a2; b2;} {rank=same; a3; c3;}
+  legend [shape=note, fillcolor="#F8FAFC", fontsize=9.5, label="Bold path = Dijkstra result\nA → transfer at Main Gate → C\ncost 8 + 5 + 18 = 31 min\n(alternative via B = 4 + 5 + 27 = 36)"];
+}

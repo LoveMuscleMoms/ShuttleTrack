@@ -1,0 +1,21 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import badge, code %}
+{% block title %}Schedules{% endblock %}
+{% block content %}
+<div class="card-head"><h1>Schedules</h1><a class="btn green" href="{{ url_for('admin.schedule_form', route=route_id or '') }}">+ New schedule</a></div>
+<form method="get" class="row" style="margin-bottom:1rem"><label for="route" class="sr-only">Filter by route</label>
+  <select id="route" name="route" style="max-width:260px"><option value="">All routes</option>{% for r in routes %}<option value="{{ r.id }}" {{ 'selected' if r.id == route_id }}>{{ r.code }} – {{ r.name }}</option>{% endfor %}</select>
+  <button class="btn secondary" type="submit">Filter</button></form>
+{% set by_id = {} %}{% for r in routes %}{% set _ = by_id.update({r.id: r}) %}{% endfor %}
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Route</th><th>Days</th><th>Effective</th><th>Trips</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for s in schedules %}{% set r = by_id.get(s.route_id) %}
+    <tr><td>{{ s.id }}</td><td><div class="row">{{ code(r.code, r.color, 'sm') }}{{ r.name }}</div></td>
+      <td>{% include 'admin/_days.html' %}</td>
+      <td class="small">{{ fmt_date(s.effective_from) }} – {{ fmt_date(s.effective_to) }}</td>
+      <td>{{ s.trips|length }}{% if s.trips %} <span class="small muted">({{ s.trips[0] }}–{{ s.trips[-1] }})</span>{% endif %}</td>
+      <td>{{ badge(s.status, s.status|capitalize) }}{% if s.replaces_schedule_id %}<div class="small muted">replaces #{{ s.replaces_schedule_id }}</div>{% endif %}</td>
+      <td class="actions"><a class="btn link" href="{{ url_for('admin.schedule_detail', schedule_id=s.id) }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No schedules yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

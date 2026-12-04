@@ -1,0 +1,15 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Stops{% endblock %}
+{% block content %}
+<div class="card-head"><h1>Stops</h1><a class="btn green" href="{{ url_for('admin.stop_new') }}">+ Add stop</a></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Landmarks</th><th>Location</th><th>Used by routes</th><th>Actions</th></tr></thead>
+  <tbody>{% for row in rows %}{% set s = row.stop %}
+    <tr><td><strong>{{ s.name }}</strong><div class="small muted">{{ s.description or '' }}</div></td>
+      <td>{{ s.landmark_tags|join(', ') or '—' }}</td>
+      <td class="small">{% if s.latitude is not none %}{{ '%.4f'|format(s.latitude) }}, {{ '%.4f'|format(s.longitude) }}{% else %}—{% endif %}</td>
+      <td>{{ row.route_codes|join(', ') or '—' }}</td>
+      <td class="actions"><a class="btn link" href="{{ url_for('admin.stop_edit', stop_id=s.id) }}">Edit</a><a class="btn link danger" href="{{ url_for('admin.stop_delete', stop_id=s.id) }}">Delete</a></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

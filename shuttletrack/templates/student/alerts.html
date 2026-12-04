@@ -1,0 +1,14 @@
+{% extends "student/base_student.html" %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Service alerts</h1>
+  {% for a in alerts %}
+  <div class="flash {{ 'error' if a.type == 'DISRUPTION' else ('warning' if a.type == 'DELAY' else 'info') }}">
+    <strong>{% if a.route_code %}Route {{ a.route_code }} – {% endif %}{{ {'DELAY': 'Delay', 'DISRUPTION': 'Not in service', 'INFO': 'Announcement'}[a.type] }}{% if a.delay_minutes %} (+{{ a.delay_minutes }} min){% endif %}</strong>
+    <div>{{ a.message }}</div>
+    <div class="small">Posted {{ fmt_instant(a.starts_at) }}{% if a.expires_at %} · expected to end {{ fmt_instant(a.expires_at) }}{% endif %}</div>
+  </div>
+  {% else %}<p class="empty">All shuttles are running as scheduled.</p>{% endfor %}
+</div>
+{% endblock %}

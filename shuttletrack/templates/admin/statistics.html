@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import error_for %}
+{% block title %}Statistics{% endblock %}
+{% block content %}
+<div class="card-head"><h1>Usage statistics</h1><a class="btn secondary small" href="{{ url_for('admin.statistics_csv', **args) }}">Export CSV</a></div>
+<form method="get" class="card inline-fields">
+  <div class="field"><label for="period">Period</label><select id="period" name="period">{% for k, l in [('7d','Last 7 days'), ('30d','Last 30 days'), ('custom','Custom range')] %}<option value="{{ k }}" {{ 'selected' if s.period.key == k and not errors }}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="start">From</label><input id="start" type="date" name="start" value="{{ args.get('start', '') }}" {% if errors.start %}aria-invalid="true"{% endif %}>{{ error_for('start', errors) }}</div>
+  <div class="field"><label for="end">To</label><input id="end" type="date" name="end" value="{{ args.get('end', '') }}" {% if errors.end %}aria-invalid="true"{% endif %}>{{ error_for('end', errors) }}</div>
+  <div class="field" style="align-self:end"><button class="btn" type="submit">Update</button></div>
+</form>
+<p class="muted small">{{ s.period.label }}</p>
+<div class="grid-stats">
+  <div class="stat"><div class="value">{{ s.searches }}</div><div class="label">Route Finder searches</div></div>
+  <div class="stat"><div class="value">{{ s.registered_students }}</div><div class="label">Registered students</div></div>
+  <div class="stat"><div class="value">{{ s.active_users }}</div><div class="label">Active users (last 15 min)</div></div>
+</div>
+{% if not s.has_data %}<div class="card"><p class="empty">{{ s.message }}</p></div>
+{% else %}
+<div class="grid-2">
+  <div class="card"><h2>Most-viewed routes</h2>{% set top = (s.top_routes|map(attribute='views')|max) if s.top_routes else 1 %}
+    <div class="bars">{% for r in s.top_routes %}<div class="bar-row"><span>{{ r.code }} – {{ r.name }}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:{{ (100 * r.views / top)|round(1) }}%"></span></span><span class="n">{{ r.views }}</span></div>{% else %}<p class="muted">No route views.</p>{% endfor %}</div></div>
+  <div class="card"><h2>Most-searched destinations</h2>{% set top = (s.top_destinations|map(attribute='searches')|max) if s.top_destinations else 1 %}
+    <div class="bars">{% for d in s.top_destinations %}<div class="bar-row"><span>{{ d.destination }}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:{{ (100 * d.searches / top)|round(1) }}%"></span></span><span class="n">{{ d.searches }}</span></div>{% else %}<p class="muted">No searches.</p>{% endfor %}</div></div>
+</div>
+{% endif %}
+<p class="note">Statistics are aggregates only; no individual student's activity is shown.</p>
+{% endblock %}

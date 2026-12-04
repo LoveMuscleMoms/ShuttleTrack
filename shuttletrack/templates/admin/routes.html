@@ -1,0 +1,25 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import badge, code, csrf %}
+{% block title %}Routes{% endblock %}
+{% block content %}
+<div class="card-head"><h1>Routes</h1><a class="btn green" href="{{ url_for('admin.route_new') }}">+ Add route</a></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Route</th><th>Stops</th><th>Shuttle / Driver (today)</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% set r = row.route %}
+    <tr>
+      <td><div class="row">{{ code(r.code, r.color, 'sm') }}<span>{{ r.code }} – {{ r.name }}</span></div></td>
+      <td>{{ r.stops|length }}</td>
+      <td>{% if row.assignment %}{{ row.assignment.vehicle_no }} / {{ row.assignment.driver_name }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td>{% if r.is_disabled() %}{{ badge('DISABLED', 'Disabled') }}<div class="small muted">{{ r.disabled_reason }}</div>{% elif row.delay %}{{ badge('DELAYED', 'Delayed +' ~ row.delay ~ ' min') }}{% else %}{{ badge('ACTIVE', 'Active') }}{% endif %}</td>
+      <td class="actions">
+        <a class="btn link" href="{{ url_for('admin.route_edit', route_id=r.id) }}">Edit</a>
+        {% if r.is_active() %}<a class="btn link" href="{{ url_for('admin.route_disable', route_id=r.id) }}">Disable</a>
+        {% else %}<form method="post" action="{{ url_for('admin.route_enable', route_id=r.id) }}">{{ csrf() }}<button class="btn link" type="submit" data-confirm="Re-enable Route {{ r.code }}? Its disruption alert will end.">Re-enable</button></form>{% endif %}
+        <a class="btn link danger" href="{{ url_for('admin.route_delete', route_id=r.id) }}">Delete</a>
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="empty">No routes yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

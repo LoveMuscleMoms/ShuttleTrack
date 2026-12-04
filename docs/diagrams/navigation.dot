@@ -1,0 +1,26 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.22, ranksep=0.55, pad=0.25];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=9.5, fillcolor="#FFFFFF", color="#64748B"];
+  edge [color="#64748B", arrowsize=0.6];
+  login [label="Log in\n/login", fillcolor="#F1F5F9"]; reg [label="Create account\n/register", fillcolor="#F1F5F9"];
+  login -> reg [dir=both];
+  subgraph cluster_s { label="Student area (blue header · bottom nav on phones · alert banner on every page)"; style="rounded"; color="#1D4ED8";
+    node [fillcolor="#DBEAFE", color="#1D4ED8"];
+    home [label="Home / Routes\n/"]; det [label="Route details\n/routes/<id>"]; stops [label="Stops\n/stops"]; arr [label="Stop arrivals\n/stops/<id>"];
+    sch [label="Schedules\n/schedules"]; fin [label="Route Finder\n/finder"]; alr [label="Alerts\n/alerts"]; hlp [label="Help & privacy\n/help"];
+    home -> det -> arr; home -> stops -> arr; det -> sch; det -> fin;
+  }
+  subgraph cluster_a { label="Administrator area (green header · left navigation)"; style="rounded"; color="#15803D";
+    node [fillcolor="#DCFCE7", color="#15803D"];
+    dash [label="Dashboard\n/admin/"];
+    r [label="Routes\n/admin/routes"]; rf [label="Add / edit route"]; rd [label="Disable route\n(confirm)"]; rx [label="Delete route\n(confirm)"];
+    s [label="Stops\n/admin/stops"]; sf [label="Add / edit stop"]; sx [label="Delete stop\n(confirm)"];
+    sc [label="Schedules\n/admin/schedules"]; scf [label="Schedule editor\n(preview)"]; scd [label="Schedule detail\n(publish)"];
+    fl [label="Shuttles & Drivers\n/admin/fleet"]; al [label="Alerts / Delays\n/admin/alerts"]; ae [label="Edit alert"];
+    st [label="Statistics\n/admin/statistics"]; au [label="Audit log"];
+    dash -> {r s sc fl al st au};
+    r -> {rf rd rx}; s -> {sf sx}; sc -> scf -> scd; sc -> scd; al -> ae;
+  }
+  login -> home [label=" student", fontsize=8]; login -> dash [label=" admin", fontsize=8];
+  home -> {sch fin alr hlp} [style=dashed, color="#94A3B8"];
+}

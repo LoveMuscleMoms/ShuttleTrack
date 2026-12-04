@@ -1,0 +1,103 @@
+classDiagram
+  direction LR
+  class Database {
+    -str path
+    -local _local
+    +connection() Connection
+    +query(sql, params) list
+    +one(sql, params) dict
+    +scalar(sql, params)
+    +execute(sql, params) int
+    +transaction() ContextManager
+    +create_schema()
+  }
+  class BaseRepository {
+    <<abstract>>
+    #Database db
+    #_many(sql, params, entity) list
+    #_one(sql, params, entity) object
+  }
+  Database --o BaseRepository : db
+  class UserRepository {
+    +find_by_id(id) User
+    +find_by_email(email) User
+    +create(...) User
+    +record_failed_login(id, max, lock_until) User
+    +record_successful_login(id, at)
+    +count_students() int
+  }
+  BaseRepository <|-- UserRepository
+  class StopRepository {
+    +find_all() List~Stop~
+    +find_by_landmark(label) List~Stop~
+    +find_landmarks() List~str~
+    +create(data) Stop
+    +update(id, data) Stop
+    +delete(id)
+    +find_routes_using_stop(id) list
+  }
+  BaseRepository <|-- StopRepository
+  class RouteRepository {
+    +find_all(active_only) List~Route~
+    +find_by_id(id) Route
+    +find_by_code(code) Route
+    +create(data) Route
+    +update(id, data) Route
+    +set_status(id, status, reason, restore)
+    +dependants(id) dict
+    +delete(id)
+  }
+  BaseRepository <|-- RouteRepository
+  class ScheduleRepository {
+    +find_by_id(id) Schedule
+    +find_published_for_date(date, dow) list
+    +find_published_by_route(id) list
+    +create(data, at, by, replaces) Schedule
+    +update(id, data) Schedule
+    +set_status(id, status, at)
+    +delete(id)
+  }
+  BaseRepository <|-- ScheduleRepository
+  class AssignmentRepository {
+    +find_by_date(date) list
+    +find_conflicts(date, start, end, shuttle, driver) list
+    +create(data, by) Assignment
+    +delete(id)
+  }
+  BaseRepository <|-- AssignmentRepository
+  class ShuttleRepository {
+    +find_all() list
+    +find_by_vehicle_no(no) Shuttle
+    +create(d) Shuttle
+    +update(id, d) Shuttle
+  }
+  BaseRepository <|-- ShuttleRepository
+  class DriverRepository {
+    +find_all() list
+    +create(d) Driver
+    +update(id, d) Driver
+  }
+  BaseRepository <|-- DriverRepository
+  class AlertRepository {
+    +find_active(now) list
+    +find_active_delay(route, now) ServiceAlert
+    +create(...) ServiceAlert
+    +update(id, ...) ServiceAlert
+    +end(id, at)
+    +end_disruptions(route, at)
+  }
+  BaseRepository <|-- AlertRepository
+  class UsageEventRepository {
+    +record(event)
+    +top_routes(start, end, n) list
+    +top_destinations(start, end, n) list
+    +count_by_type(type, start, end) int
+    +count_active_users(since) int
+  }
+  BaseRepository <|-- UsageEventRepository
+  class AuditLogRepository {
+    +record(user, action, entity, id, details, at)
+    +find_recent(n) list
+    +purge_older_than(cutoff) int
+  }
+  BaseRepository <|-- AuditLogRepository

@@ -1,0 +1,30 @@
+{% extends "student/base_student.html" %}
+{% from "macros.html" import code %}
+{% block title %}Schedules{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Schedules</h1>
+  <form method="get" class="inline-fields" action="{{ url_for('student.schedules') }}">
+    <div class="field"><label for="route">Route</label>
+      <select id="route" name="route">{% for r in routes %}<option value="{{ r.id }}" {{ 'selected' if r.id == route_id }}>{{ r.code }} – {{ r.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="day">Day</label>
+      <select id="day" name="day">{% for d in range(7) %}<option value="{{ d }}" {{ 'selected' if data and d == data.day }}>{{ WEEKDAYS[d] }}{{ ' (today)' if data and d == data.day and data.is_today }}</option>{% endfor %}</select></div>
+    <div class="field" style="align-self:end"><button class="btn" type="submit">Show timetable</button></div>
+  </form>
+</div>
+{% if data %}
+<div class="card">
+  <div class="card-head"><div class="row">{{ code(data.route.code, data.route.color) }}<h2>{{ data.route.name }} · {{ data.day_name }} {{ fmt_date(data.date) }}</h2></div></div>
+  {% if data.warning %}<div class="flash error" role="alert">{{ data.warning }}</div>{% endif %}
+  {% if data.message %}<p class="empty">{{ data.message }}</p>
+  {% else %}
+  <div class="table-wrap"><table class="timetable">
+    <caption class="sr-only">Times at each stop for {{ data.route.name }}</caption>
+    <thead><tr><th scope="col">Stop</th>{% for t in data.grid.trips %}<th scope="col">Trip {{ loop.index }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in data.grid.rows %}<tr><th scope="row">{{ row.stop_name }}</th>{% for c in row.times %}<td class="{{ 'past' if c.past }}">{{ c.label }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="note">{% if data.is_today %}Past trips are greyed out. {% endif %}Effective {{ fmt_date(data.schedule.effective_from) }} – {{ fmt_date(data.schedule.effective_to) }}.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

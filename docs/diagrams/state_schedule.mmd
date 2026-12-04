@@ -1,0 +1,12 @@
+stateDiagram-v2
+  direction LR
+  [*] --> DRAFT : create / generate trips
+  DRAFT --> DRAFT : edit
+  DRAFT --> PUBLISHED : publish [no overlap]
+  DRAFT --> [*] : delete draft
+  PUBLISHED --> DRAFT_v2 : edit (saved as new draft, FR-8.5)
+  DRAFT_v2 --> PUBLISHED_v2 : publish
+  PUBLISHED --> ARCHIVED : replacement published
+  ARCHIVED --> [*]
+  state "DRAFT (replacement)" as DRAFT_v2
+  state "PUBLISHED (new version)" as PUBLISHED_v2

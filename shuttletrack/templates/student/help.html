@@ -1,0 +1,18 @@
+{% extends "student/base_student.html" %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Help &amp; FAQ</h1>
+  <dl class="faq">
+    <dt>How do I read a schedule?</dt><dd>Open <em>Schedules</em>, pick a route and a day. Each column is one trip; each row shows when that trip reaches a stop. Past trips today are greyed out.</dd>
+    <dt>What do the arrival times mean?</dt><dd>They are the published schedule plus any delay reported by the transportation office. ShuttleTrack does not track vehicles live, so treat times as estimates.</dd>
+    <dt>What do "Delayed", "Not in service" and "No service today" mean?</dt><dd><strong>Delayed +n min</strong>: the office reported a delay; times already include it. <strong>Not in service</strong>: the route is temporarily closed – the reason is shown. <strong>No service today</strong>: the route does not run today.</dd>
+    <dt>How does the Route Finder work?</dt><dd>Choose your stop and a destination (a stop or a place such as Walmart). It looks for the fastest connection on the routes running today, including a transfer if that is quicker, and shows when to leave and where to change.</dd>
+    <dt>Why am I logged out?</dt><dd>For security, sessions end after 30 minutes without activity.</dd>
+  </dl>
+</div>
+<div class="card" id="privacy">
+  <h2>Privacy notice</h2>
+  <p>ShuttleTrack stores your name, university e-mail address and a record of which pages you use (route views, schedule views and Route Finder searches). Usage is reported to the transportation office only as totals so it can improve service. Passwords are stored only as salted hashes. Data is handled under the university's IT acceptable-use and data-privacy policies.</p>
+</div>
+{% endblock %}

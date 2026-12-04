@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import field, csrf, error_for, badge %}
+{% block title %}Alerts / Delays{% endblock %}
+{% block content %}
+<h1>Alerts / Delays</h1>
+{% if message %}<div class="form-error" role="alert">{{ message }}
+  {% if existing_id %}<form method="post" style="margin-top:.5rem">{{ csrf() }}<input type="hidden" name="form" value="delay"><input type="hidden" name="replace_existing" value="1">
+    {% for k in ['route_id','delay_minutes','message','expires_at'] %}<input type="hidden" name="{{ k }}" value="{{ values.get(k, '') }}">{% endfor %}
+    <button class="btn small" type="submit">Update the existing delay</button></form>{% endif %}</div>{% endif %}
+<div class="grid-2">
+<div class="card">
+  <h2>Report delay</h2>
+  {% set e = errors if form == 'delay' else {} %}{% set v = values if form == 'delay' else {} %}
+  <form method="post" novalidate>{{ csrf() }}<input type="hidden" name="form" value="delay">
+    <div class="field"><label for="route_id">Route</label><select id="route_id" name="route_id" {% if e.route_id %}aria-invalid="true"{% endif %}><option value="">Choose a route…</option>{% for r in routes %}<option value="{{ r.id }}" {{ 'selected' if v.get('route_id') == r.id|string }}>{{ r.code }} – {{ r.name }}</option>{% endfor %}</select>{{ error_for('route_id', e) }}</div>
+    {{ field('delay_minutes', 'Delay (minutes)', e, v.get('delay_minutes', ''), 'number', hint='1–180', attrs='min="1" max="180"') }}
+    {{ field('message', 'Reason', e, v.get('message', ''), attrs='maxlength="500" placeholder="e.g. Traffic on Prospect Rd"') }}
+    {{ field('expires_at', 'Expires (optional)', e, v.get('expires_at', ''), 'datetime-local', hint='Default: end of today\'s service (11:00 PM).') }}
+    <button class="btn green" type="submit">Broadcast</button>
+  </form>
+</div>
+<div class="card">
+  <h2>New announcement</h2>
+  {% set e = errors if form == 'announcement' else {} %}{% set v = values if form == 'announcement' else {} %}
+  <form method="post" novalidate>{{ csrf() }}<input type="hidden" name="form" value="announcement">
+    <div class="field"><label for="a_route">Route (optional)</label><select id="a_route" name="route_id"><option value="">All routes / general</option>{% for r in routes %}<option value="{{ r.id }}">{{ r.code }} – {{ r.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="a_message">Message</label><textarea id="a_message" name="message" maxlength="500" {% if e.message %}aria-invalid="true"{% endif %}>{{ v.get('message', '') }}</textarea>{{ error_for('message', e) }}</div>
+    {{ field('expires_at', 'Expires (optional)', e, v.get('expires_at', ''), 'datetime-local') }}
+    <button class="btn green" type="submit">Post announcement</button>
+  </form>
+</div>
+</div>
+<div class="card">
+  <h2>Recent alerts</h2>
+  <div class="table-wrap"><table><thead><tr><th>Posted</th><th>Route</th><th>Type</th><th>Message</th><th>Ends</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for a in recent %}{% set live = a.is_active(now) %}
+    <tr><td class="small">{{ fmt_instant(a.starts_at) }}</td><td>{{ a.route_code or 'General' }}</td><td>{{ a.type|capitalize }}{% if a.delay_minutes %} +{{ a.delay_minutes }}{% endif %}</td><td>{{ a.message }}</td>
+      <td class="small">{{ fmt_instant(a.ended_at or a.expires_at) if (a.ended_at or a.expires_at) else 'Until re-enabled' }}</td>
+      <td>{{ badge('ACTIVE' if live else 'ARCHIVED', 'Active' if live else 'Ended') }}</td>
+      <td class="actions">{% if live and a.type != 'DISRUPTION' %}<a class="btn link" href="{{ url_for('admin.alert_edit', alert_id=a.id) }}">Edit</a><form method="post" action="{{ url_for('admin.alert_end', alert_id=a.id) }}">{{ csrf() }}<button class="btn link danger" type="submit" data-confirm="End this alert now?">End now</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No alerts yet.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

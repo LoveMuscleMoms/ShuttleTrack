@@ -1,0 +1,26 @@
+{% extends "student/base_student.html" %}
+{% from "macros.html" import badge, code %}
+{% block title %}Routes{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-head"><h1>Shuttle routes</h1><a class="btn secondary small" href="{{ url_for('student.stops') }}">Stops &amp; arrivals</a></div>
+  {% if not routes %}
+    <p class="empty">No shuttle routes are currently configured.</p>
+  {% else %}
+  <ul class="route-list">
+    {% for r in routes %}
+    <li><a class="route-item" href="{{ url_for('student.route_details', route_id=r.id) }}">
+      {{ code(r.code, r.color) }}
+      <span class="body">
+        <span class="title">{{ r.name }}</span>
+        <span class="sub">{% if r.status == 'NOT_IN_SERVICE' %}{{ r.reason }}{% else %}{{ r.next_label }} · {{ r.stop_count }} stops{% endif %}</span>
+      </span>
+      {{ badge(r.status, r.status_label) }}
+      <span class="chev" aria-hidden="true">›</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+<p class="note">Times are estimates based on the published schedule, not live vehicle positions.</p>
+{% endblock %}

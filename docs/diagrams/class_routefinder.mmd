@@ -1,0 +1,71 @@
+classDiagram
+  direction LR
+  class RouteFinder {
+    +int transfer_penalty
+    +Graph graph
+    -dict routes
+    -dict stop_names
+    -dict stop_routes
+    +build(routes) RouteFinder
+    +find_path(origin_id, dest_ids) Plan
+    -_to_plan(PathResult) Plan
+  }
+  class Graph {
+    +dict adjacency
+    +add_node(node)
+    +add_edge(src, dst, weight, kind)
+    +remove_node(node)
+    +neighbors(node) List~Edge~
+    +node_count int
+    +edge_count int
+  }
+  class Edge {
+    <<frozen dataclass>>
+    +to
+    +int weight
+    +EdgeKind kind
+  }
+  class EdgeKind {
+    <<enumeration>>
+    RIDE
+    TRANSFER
+    VIRTUAL
+  }
+  class MinHeap {
+    -list _items
+    +push(item)
+    +pop()
+    +peek()
+    +is_empty() bool
+  }
+  class Dijkstra {
+    <<module>>
+    +shortest_path(graph, source, target)$ PathResult
+  }
+  class PathResult {
+    +int cost
+    +int transfers
+    +list nodes
+    +list edges
+  }
+  class Plan {
+    +int cost
+    +int transfers
+    +List~Leg~ legs
+  }
+  class Leg {
+    +int route_id
+    +str route_code
+    +int from_stop_id
+    +int to_stop_id
+    +int ride_minutes
+    +List~int~ stop_ids
+  }
+  RouteFinder *-- Graph
+  Graph *-- "0..*" Edge
+  Edge --> EdgeKind
+  RouteFinder ..> Dijkstra : calls
+  Dijkstra ..> MinHeap : uses
+  Dijkstra ..> PathResult : returns
+  RouteFinder ..> Plan : returns
+  Plan *-- "1..*" Leg

@@ -1,0 +1,21 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import field, csrf %}
+{% block title %}{{ 'Edit stop' if stop else 'Add stop' }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin.stops') }}">‹ Stops</a></p>
+<div class="card" style="max-width: 640px">
+  <h1>{{ 'Edit stop' if stop else 'Add stop' }}</h1>
+  {% if message %}<div class="form-error" role="alert">{{ message }}</div>{% endif %}
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {{ field('name', 'Stop name', errors, values.name, attrs='maxlength="80" required') }}
+    {{ field('description', 'Description', errors, values.description, attrs='maxlength="255"') }}
+    <div class="inline-fields">
+      {{ field('latitude', 'Latitude (optional)', errors, values.latitude, hint='−90 to 90', attrs='inputmode="decimal"') }}
+      {{ field('longitude', 'Longitude (optional)', errors, values.longitude, hint='−180 to 180', attrs='inputmode="decimal"') }}
+    </div>
+    {{ field('landmark_tags', 'Landmark tags (optional)', errors, values.landmark_tags, hint='Comma separated, e.g. Walmart – these become Route Finder destinations.') }}
+    <div class="btn-row"><button class="btn green" type="submit">Save</button><a class="btn secondary" href="{{ url_for('admin.stops') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

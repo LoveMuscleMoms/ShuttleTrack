@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor A as Administrator
+  participant V as admin_views
+  participant AL as AlertService
+  participant AR as AlertRepository
+  participant NC as NetworkCache
+  actor S as Student browser
+  participant SV as student_views
+  A->>V: POST /admin/alerts (route B, 15 min, reason)
+  V->>AL: report_delay(form, admin)
+  AL->>AL: validate 1–180 min, reason, expiry
+  AL->>AR: find_active_delay(route, now)
+  alt active delay exists
+    AL-->>V: ConflictError → offer "Update the existing delay"
+  else none
+    AL->>AR: create(DELAY, 15, expires = end of service day)
+    AL->>NC: changed()
+    AL-->>V: alert
+    V-->>A: "Delay broadcast"
+  end
+  Note over S,SV: within 60 seconds (CI-3)
+  S->>SV: GET /partials/banner (poll)
+  SV-->>S: "Route B delayed ~15 min" banner
+  S->>SV: GET /stops/n?partial=1
+  SV-->>S: ETAs + 15 min, "Delayed +15 min"

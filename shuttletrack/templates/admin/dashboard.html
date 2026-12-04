@@ -1,0 +1,30 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import badge, code %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Today's service · {{ fmt_date(today.date) }}</h1>
+<div class="grid-stats">
+  <div class="stat"><div class="value">{{ counts.active }}</div><div class="label">Active routes</div></div>
+  <div class="stat"><div class="value">{{ counts.delayed }}</div><div class="label">Delayed routes</div></div>
+  <div class="stat"><div class="value">{{ counts.disabled }}</div><div class="label">Not in service</div></div>
+  <div class="stat"><div class="value">{{ counts.alerts }}</div><div class="label">Active alerts</div></div>
+  <div class="stat"><div class="value">{{ counts.assignments }}</div><div class="label">Assignments today</div></div>
+  <div class="stat"><div class="value">{{ counts.active_users }}</div><div class="label">Active users (15 min)</div></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Routes</h2><a class="btn small secondary" href="{{ url_for('admin.routes') }}">Manage</a></div>
+    <ul class="route-list">{% for row in routes %}{% set r = row.route %}
+      <li class="route-item">{{ code(r.code, r.color, 'sm') }}<span class="body"><span class="title">{{ r.name }}</span><span class="sub">{% if row.assignment %}{{ row.assignment.vehicle_no }} / {{ row.assignment.driver_name }}{% else %}No assignment today{% endif %}</span></span>
+      {% if r.is_disabled() %}{{ badge('DISABLED', 'Disabled') }}{% elif row.delay %}{{ badge('DELAYED', 'Delayed +' ~ row.delay ~ ' min') }}{% else %}{{ badge('ACTIVE', 'Active') }}{% endif %}</li>
+    {% endfor %}</ul>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Active alerts</h2><a class="btn small" href="{{ url_for('admin.alerts') }}">Report delay</a></div>
+    {% for a in alerts %}<div class="flash {{ 'error' if a.type == 'DISRUPTION' else 'warning' }}"><strong>{{ 'Route ' ~ a.route_code if a.route_code else 'General' }}</strong> – {{ a.message }}</div>
+    {% else %}<p class="muted">No active alerts. All shuttles are running as scheduled.</p>{% endfor %}
+    <h2 style="margin-top:1rem">Quick links</h2>
+    <div class="btn-row"><a class="btn secondary small" href="{{ url_for('admin.route_new') }}">+ Add route</a><a class="btn secondary small" href="{{ url_for('admin.schedule_form') }}">+ New schedule</a><a class="btn secondary small" href="{{ url_for('admin.fleet') }}">+ Assignment</a></div>
+  </div>
+</div>
+{% endblock %}

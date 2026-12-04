@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, icon, flashes, csrf %}
+{% block body %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('student.routes') }}">{{ logo() }} ShuttleTrack</a>
+  <nav aria-label="Main">
+    {% if current_user %}
+    <span class="desktop-only">
+      <a href="{{ url_for('student.routes') }}" class="{{ 'current' if active == 'routes' }}">Routes</a>
+      <a href="{{ url_for('student.schedules') }}" class="{{ 'current' if active == 'schedules' }}">Schedules</a>
+      <a href="{{ url_for('student.finder') }}" class="{{ 'current' if active == 'finder' }}">Route Finder</a>
+      <a href="{{ url_for('student.alerts') }}" class="{{ 'current' if active == 'alerts' }}">Alerts</a>
+      <a href="{{ url_for('student.help_page') }}" class="{{ 'current' if active == 'help' }}">Help</a>
+    </span>
+    {% if current_user.is_admin() %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
+    <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="linklike" type="submit">Log out</button></form>
+    {% else %}<a href="{{ url_for('auth.login') }}">Log in</a>{% endif %}
+  </nav>
+</header>
+{% if current_user %}
+<div id="alert-banner" data-refresh="60" data-url="{{ url_for('student.banner') }}">{% include "student/_banner.html" %}</div>
+{% endif %}
+<main id="main" class="page">
+  {{ flashes() }}
+  {% block content %}{% endblock %}
+</main>
+{% if current_user %}
+<nav class="bottom-nav" aria-label="Main (mobile)">
+  <a href="{{ url_for('student.routes') }}" class="{{ 'current' if active == 'routes' }}">{{ icon('routes') }}Routes</a>
+  <a href="{{ url_for('student.schedules') }}" class="{{ 'current' if active == 'schedules' }}">{{ icon('schedules') }}Schedules</a>
+  <a href="{{ url_for('student.finder') }}" class="{{ 'current' if active == 'finder' }}">{{ icon('finder') }}Finder</a>
+  <a href="{{ url_for('student.alerts') }}" class="{{ 'current' if active == 'alerts' }}">{{ icon('alerts') }}Alerts</a>
+</nav>
+{% endif %}
+<footer class="site">ShuttleTrack {{ app_version }} · Times are schedule-based estimates · <a href="{{ url_for('student.help_page') }}">Help &amp; privacy</a></footer>
+{% endblock %}

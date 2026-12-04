@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Error {{ status }}{% endblock %}
+{% block body %}
+<header class="topbar"><a class="brand" href="/">ShuttleTrack</a></header>
+<main id="main" class="page narrow">
+  <div class="card">
+    <h1>{{ {400: 'Something was not right', 403: 'Not allowed', 404: 'Not found', 409: 'Cannot do that'}.get(status, 'Something went wrong') }}</h1>
+    <p>{{ message }}</p>
+    <a class="btn secondary" href="javascript:history.back()">Go back</a>
+    <a class="btn" href="/">Home</a>
+  </div>
+</main>
+{% endblock %}

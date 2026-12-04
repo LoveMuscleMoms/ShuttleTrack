@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  actor S as Student
+  participant V as student_views
+  participant TP as TripPlannerService
+  participant NC as NetworkCache
+  participant RF as RouteFinder
+  participant DJ as Dijkstra
+  participant TT as TimetableService
+  participant AU as AuditService
+  S->>V: POST /finder (origin=1, destination=landmark:Walmart)
+  V->>TP: search(origin, destination, user)
+  TP->>TP: validate input, resolve landmark → stop 12
+  TP->>NC: get(today)
+  alt graph not cached or network changed
+    TP->>TT: published_by_route(today)
+    TP->>RF: build(active routes with schedule)
+    TP->>NC: put(today, finder)
+  end
+  TP->>RF: find_path(1, [12])
+  RF->>DJ: shortest_path(graph, SOURCE, TARGET)
+  DJ-->>RF: nodes, edges, cost 31, 1 transfer
+  RF-->>TP: Plan(legs A, C)
+  loop each leg
+    TP->>TT: times_at_stop(route, schedule, boarding stop)
+    TP->>TP: next departure ≥ current time + delay → wait, arrival
+  end
+  TP->>AU: usage(ROUTE_SEARCH, origin, "Walmart", found)
+  TP-->>V: itinerary
+  V-->>S: legs, transfer at Main Gate, total ≈ 33 min

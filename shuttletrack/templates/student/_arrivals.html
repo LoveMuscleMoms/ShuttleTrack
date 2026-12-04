@@ -1,0 +1,13 @@
+{% from "macros.html" import badge, code %}
+{% for r in a.routes %}
+<section class="arrival-group">
+  <div class="row">{{ code(r.route.code, r.route.color, 'sm') }}<strong>{{ r.route.name }}</strong>{{ badge(r.status, r.label) }}</div>
+  {% if r.arrivals %}
+  <div class="times">{% for t in r.arrivals %}<span class="time-pill {{ 'late' if r.status == 'DELAYED' }}">{{ t.estimated }}<small>{% if t.minutes_away < 1 %}due{% else %}{{ t.minutes_away }} min{% endif %}</small></span>{% endfor %}</div>
+  {% if r.status == 'DELAYED' %}<div class="note">Scheduled {{ r.arrivals|map(attribute='scheduled')|join(', ') }}</div>{% endif %}
+  {% elif r.status == 'NOT_IN_SERVICE' %}<p class="note">{{ r.reason }}</p>
+  {% elif r.status == 'NO_MORE_TODAY' %}<p class="note">{% if r.next_service %}First trip {{ 'tomorrow' if r.next_service.is_tomorrow else WEEKDAYS[r.next_service.dow] }} at {{ r.next_service.label }}{% else %}No service in the next week{% endif %}</p>
+  {% endif %}
+</section>
+{% else %}<p class="empty">No routes serve this stop.</p>{% endfor %}
+<p class="loading">Updated {{ a.as_of }} · refreshes every minute</p>

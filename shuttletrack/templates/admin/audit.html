@@ -1,0 +1,10 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="muted small">Every administrator change is recorded and kept for 90 days.</p>
+<div class="table-wrap"><table><thead><tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody>
+{% for e in entries %}<tr><td class="small">{{ e.created_at }}</td><td>{{ e.user_name or '—' }}</td><td>{{ e.action }}</td><td>{{ e.entity_type }} #{{ e.entity_id }}</td><td class="small"><code>{{ e.details or '' }}</code></td></tr>
+{% else %}<tr><td colspan="5" class="empty">No changes recorded yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

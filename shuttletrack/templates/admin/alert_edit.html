@@ -1,0 +1,16 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import field, csrf %}
+{% block title %}Edit alert{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin.alerts') }}">‹ Alerts</a></p>
+<div class="card" style="max-width:560px">
+  <h1>Edit alert{% if alert.route_code %} · Route {{ alert.route_code }}{% endif %}</h1>
+  {% if message %}<div class="form-error" role="alert">{{ message }}</div>{% endif %}
+  <form method="post" novalidate>{{ csrf() }}
+    {% if alert.type == 'DELAY' %}{{ field('delay_minutes', 'Delay (minutes)', errors, alert.delay_minutes, 'number', attrs='min="1" max="180"') }}{% endif %}
+    {{ field('message', 'Message', errors, alert.message, attrs='maxlength="500"') }}
+    {{ field('expires_at', 'New expiry (optional)', errors, '', 'datetime-local', hint='Currently ' ~ fmt_instant(alert.expires_at)) }}
+    <div class="btn-row"><button class="btn green" type="submit">Save</button><a class="btn secondary" href="{{ url_for('admin.alerts') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

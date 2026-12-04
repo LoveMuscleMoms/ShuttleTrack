@@ -1,0 +1,16 @@
+{% extends "student/base_student.html" %}
+{% from "macros.html" import code %}
+{% block title %}Stops{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Stops</h1>
+  <p class="muted small">Choose a stop to see the next estimated arrivals.</p>
+  <ul class="route-list">
+    {% for row in stops if row.route_codes %}
+    <li><a class="route-item" href="{{ url_for('student.stop_arrivals', stop_id=row.stop.id) }}">
+      <span class="body"><span class="title">{{ row.stop.name }}</span><span class="sub">Routes {{ row.route_codes|join(', ') }}{% if row.stop.landmark_tags %} · {{ row.stop.landmark_tags|join(', ') }}{% endif %}</span></span>
+      <span class="chev" aria-hidden="true">›</span></a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

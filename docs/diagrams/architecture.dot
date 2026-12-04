@@ -1,0 +1,29 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.3, ranksep=0.55, pad=0.3, compound=true, newrank=true];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, color="#64748B", fillcolor="#FFFFFF", margin="0.14,0.07"];
+  edge  [fontname="Helvetica", fontsize=9, color="#475569", arrowsize=0.7];
+  subgraph cluster_client { label="Client tier – web browser on phone, tablet or desktop"; style="rounded,dashed"; color="#94A3B8";
+    sui [label="Student pages\nHTML + CSS · app.js 60-s refresh", fillcolor="#DBEAFE", color="#1D4ED8"];
+    aui [label="Administrator pages\n(role-restricted)", fillcolor="#DCFCE7", color="#15803D"]; }
+  subgraph cluster_pres { label="Presentation layer (MVC Controller + View) – shuttletrack/web, templates"; style="rounded,filled"; fillcolor="#F8FAFC"; color="#94A3B8";
+    sec [label="security.py\nsession · 30-min timeout\nRBAC · CSRF", fillcolor="#FEF3C7", color="#B45309"];
+    ctl [label="Controllers (Flask blueprints)\nauth_views · student_views\nadmin_views · api (JSON)"];
+    tpl [label="Views\nJinja2 templates\n+ static CSS/JS"]; }
+  subgraph cluster_biz { label="Business layer (MVC Model) – shuttletrack/services, routefinder"; style="rounded,filled"; fillcolor="#F8FAFC"; color="#94A3B8";
+    svc1 [label="AuthService · RouteService\nStopService · ScheduleService\nFleetService · AlertService"];
+    svc2 [label="ArrivalService · TimetableService\nStatisticsService · AuditService"];
+    tps  [label="TripPlannerService\n+ NetworkCache", fillcolor="#EDE9FE", color="#7C3AED"];
+    rf   [label="Route Finder module\nRouteFinder · Graph\nDijkstra · MinHeap", fillcolor="#EDE9FE", color="#7C3AED"]; }
+  subgraph cluster_data { label="Data-access layer – shuttletrack/repositories, models.py"; style="rounded,filled"; fillcolor="#F8FAFC"; color="#94A3B8";
+    repo [label="Repositories (all SQL, bound parameters)\nUser · Stop · Route · Schedule · Shuttle · Driver\nAssignment · Alert · UsageEvent · AuditLog"];
+    ent  [label="Entity classes\nUser · Route · RouteStop · Stop · Schedule\nShuttle · Driver · Assignment · ServiceAlert"]; }
+  db [label="SQLite database\ninstance/shuttletrack.db · 13 tables", shape=cylinder, fillcolor="#FEF9C3", color="#A16207"];
+  {rank=same; sec; ctl; tpl;} {rank=same; svc1; svc2; tps; rf;} {rank=same; repo; ent;}
+  sui -> ctl [label=" HTTPS · HTML / JSON", lhead=cluster_pres]; aui -> ctl [lhead=cluster_pres];
+  sec -> ctl [label=" guards"]; ctl -> tpl [label=" renders"];
+  ctl -> svc2 [lhead=cluster_biz, label=" calls"];
+  tps -> rf [label=" build /\n find_path"];
+  svc2 -> repo [ltail=cluster_biz, lhead=cluster_data, label=" calls"];
+  repo -> ent [label=" creates"];
+  repo -> db [ltail=cluster_data, label=" sqlite3"];
+}

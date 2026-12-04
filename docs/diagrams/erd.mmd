@@ -1,0 +1,121 @@
+erDiagram
+  APP_USER ||--o{ USAGE_EVENT : generates
+  APP_USER |o--o{ SERVICE_ALERT : "creates"
+  APP_USER |o--o{ AUDIT_LOG : "performs"
+  APP_USER |o--o{ SCHEDULE : "created_by"
+  ROUTE ||--|{ ROUTE_STOP : "has ordered"
+  STOP ||--o{ ROUTE_STOP : "appears in"
+  STOP ||--o{ STOP_LANDMARK : "tagged"
+  ROUTE ||--o{ SCHEDULE : has
+  SCHEDULE ||--o{ TRIP : contains
+  SCHEDULE |o--o| SCHEDULE : replaces
+  ROUTE ||--o{ ASSIGNMENT : "served by"
+  SHUTTLE ||--o{ ASSIGNMENT : "assigned in"
+  DRIVER ||--o{ ASSIGNMENT : "assigned in"
+  ROUTE |o--o{ SERVICE_ALERT : about
+  ROUTE |o--o{ USAGE_EVENT : viewed
+  STOP |o--o{ USAGE_EVENT : "search origin"
+  APP_USER {
+    int user_id PK
+    varchar full_name
+    varchar email UK
+    varchar password_hash
+    varchar role
+    bool is_active
+    smallint failed_attempts
+    char locked_until
+    char last_login
+  }
+  STOP {
+    int stop_id PK
+    varchar name UK
+    varchar description
+    decimal latitude
+    decimal longitude
+  }
+  STOP_LANDMARK {
+    int stop_id PK,FK
+    varchar label PK
+  }
+  ROUTE {
+    int route_id PK
+    varchar code UK
+    varchar name
+    char color
+    bool is_loop
+    varchar status
+    varchar disabled_reason
+    char expected_restore_at
+  }
+  ROUTE_STOP {
+    int route_id PK,FK
+    int stop_id PK,FK
+    smallint sequence_no UK
+    smallint minutes_from_prev
+  }
+  SCHEDULE {
+    int schedule_id PK
+    int route_id FK
+    varchar days_of_week
+    date effective_from
+    date effective_to
+    varchar status
+    int replaces_schedule_id FK
+    int created_by FK
+  }
+  TRIP {
+    int trip_id PK
+    int schedule_id FK
+    char departure_time
+  }
+  SHUTTLE {
+    int shuttle_id PK
+    varchar vehicle_no UK
+    smallint capacity
+    bool in_service
+  }
+  DRIVER {
+    int driver_id PK
+    varchar full_name
+    varchar phone
+    bool is_active
+  }
+  ASSIGNMENT {
+    int assignment_id PK
+    int route_id FK
+    int shuttle_id FK
+    int driver_id FK
+    date service_date
+    char start_time
+    char end_time
+  }
+  SERVICE_ALERT {
+    int alert_id PK
+    int route_id FK
+    varchar type
+    smallint delay_minutes
+    varchar message
+    char starts_at
+    char expires_at
+    char ended_at
+    int created_by FK
+  }
+  USAGE_EVENT {
+    int event_id PK
+    int user_id FK
+    varchar event_type
+    int route_id FK
+    int origin_stop_id FK
+    varchar destination_label
+    bool path_found
+    char created_at
+  }
+  AUDIT_LOG {
+    int audit_id PK
+    int user_id FK
+    varchar action
+    varchar entity_type
+    int entity_id
+    text details
+    char created_at
+  }

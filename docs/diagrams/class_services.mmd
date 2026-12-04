@@ -1,0 +1,112 @@
+classDiagram
+  direction TB
+  class Container {
+    +config
+    +clock
+    +db : Database
+    +«repositories»
+    +«services»
+  }
+  class AuthService {
+    +register(form) User
+    +login(email, password) User
+    +get_user(id) User
+    +password_problem(pw)$ str
+    +is_university_email(email) bool
+  }
+  class RouteService {
+    +list_for_students(user) list
+    +details(route_id, user) dict
+    +list_for_admin() list
+    +validate(form, exclude_id) dict
+    +create(form, admin) Route
+    +update(id, form, admin) Route
+    +delete_preview(id) dict
+    +delete(id, admin, confirmed)
+    +disable(id, form, admin)
+    +enable(id, admin) Route
+  }
+  class StopService {
+    +list() list
+    +create(form, admin) Stop
+    +update(id, form, admin) Stop
+    +delete(id, admin)
+  }
+  class ScheduleService {
+    +timetable_for(route_id, day, user) dict
+    +preview(form) dict
+    +create_draft(form, admin, replaces) Schedule
+    +update(id, form, admin)
+    +publish(id, admin)
+    +delete(id, admin)
+  }
+  class FleetService {
+    +create_shuttle(form, admin)
+    +update_shuttle(id, form, admin)
+    +create_driver(form, admin)
+    +update_driver(id, form, admin)
+    +list_assignments(date) list
+    +create_assignment(form, admin) Assignment
+    +delete_assignment(id, admin)
+  }
+  class AlertService {
+    +list_active() list
+    +post_alert(route_id, type, message, admin)
+    +report_delay(form, admin) ServiceAlert
+    +announce(form, admin) ServiceAlert
+    +update(id, form, admin)
+    +end(id, admin)
+    +default_expiry() datetime
+  }
+  class ArrivalService {
+    +delays_by_route() dict
+    +evaluate(route, stop_id, today, schedule, delay) dict
+    +arrivals_at_stop(stop_id) dict
+  }
+  class TimetableService {
+    +today() CampusDay
+    +published_by_route(date) dict
+    +times_at_stop(route, schedule, stop_id)$ list
+    +first_time_on_following_days(route, stop_id, date)
+    +grid(route, schedule, past_before)$ dict
+    +generate_trips(first, last, freq)$ list
+  }
+  class TripPlannerService {
+    -transfer_penalty : int
+    +options() dict
+    +search(origin, destination, user) dict
+    +related_alerts(stop_ids) list
+  }
+  class NetworkCache {
+    -version : int
+    +changed()
+    +get(key)
+    +put(key, value)
+  }
+  class StatisticsService {
+    +period(period, start, end) dict
+    +summary(period, start, end) dict
+    +csv(period, start, end) str
+  }
+  class AuditService {
+    +log(user, action, entity, id, details)
+    +usage(user, event_type, extra)
+  }
+  Container *-- AuthService
+  Container *-- RouteService
+  Container *-- ScheduleService
+  Container *-- TripPlannerService
+  RouteService --> AlertService
+  RouteService --> ArrivalService
+  ArrivalService --> TimetableService
+  ScheduleService --> TimetableService
+  TripPlannerService --> TimetableService
+  TripPlannerService --> NetworkCache
+  TripPlannerService ..> RouteFinder : uses
+  AlertService --> NetworkCache
+  RouteService --> AuditService
+  StopService --> AuditService
+  FleetService --> AuditService
+  StatisticsService ..> UsageEventRepository
+  class RouteFinder
+  class UsageEventRepository

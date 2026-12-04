@@ -1,0 +1,12 @@
+flowchart TD
+  S((●)) --> A[Admin selects Disable on a route]
+  A --> B[System shows confirmation:<br/>reason + optional restoration time]
+  B --> C[/Enter reason · Confirm/]
+  C --> D{Reason given?}
+  D -- no --> E[Show 'A reason is required'] --> C
+  D -- yes --> F[Transaction: status = DISABLED<br/>+ Post Service Alert type DISRUPTION]
+  F --> G[Invalidate Route Finder graph · audit log]
+  G --> H[Within 60 s students see 'Not in service'<br/>Route Finder no longer uses the route]
+  H --> I{Later: admin selects Re-enable}
+  I --> J[status = ACTIVE · end DISRUPTION alert]
+  J --> E2((◉))

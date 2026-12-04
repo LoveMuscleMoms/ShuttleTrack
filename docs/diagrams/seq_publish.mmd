@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  actor A as Administrator
+  participant V as admin_views
+  participant SS as ScheduleService
+  participant SR as ScheduleRepository
+  participant DB as Database
+  participant NC as NetworkCache
+  participant AU as AuditService
+  A->>V: POST /admin/schedules/7/publish
+  V->>SS: publish(7, admin)
+  SS->>SR: find_by_id(7)
+  SR-->>SS: Schedule (DRAFT)
+  SS->>SR: find_published_by_route(route)
+  SR-->>SS: published schedules
+  SS->>SS: draft.overlaps(p) for each p (except the one it replaces)
+  alt overlap found
+    SS-->>V: ConflictError(conflicting schedule)
+    V-->>A: flash "overlaps published schedule #n"
+  else no overlap
+    SS->>DB: transaction()
+    SS->>SR: set_status(replaced, ARCHIVED)
+    SS->>SR: set_status(7, PUBLISHED)
+    DB-->>SS: COMMIT
+    SS->>NC: changed()
+    SS->>AU: log(PUBLISH, SCHEDULE, 7)
+    SS-->>V: schedule, warning?
+    V-->>A: "Schedule published"
+  end

@@ -1,0 +1,18 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import csrf, field %}
+{% block title %}Disable route{% endblock %}
+{% block content %}
+<div class="card confirm" role="alertdialog" aria-labelledby="t">
+  <h1 id="t">Disable Route {{ route.code }} – {{ route.name }}</h1>
+  <p>Students will see this route as <strong>Not in service</strong> with your reason, and the Route Finder will stop using it. A disruption alert is posted automatically.</p>
+  {% if message and not errors %}<div class="form-error" role="alert">{{ message }}</div>{% endif %}
+  <form method="post" novalidate>
+    {{ csrf() }}
+    <div class="field"><label for="reason">Reason (shown to students)</label>
+      <textarea id="reason" name="reason" maxlength="255" required {% if errors.reason %}aria-invalid="true"{% endif %}>{{ values.get('reason', '') }}</textarea>
+      {% if errors.reason %}<div class="field-error">{{ errors.reason }}</div>{% endif %}</div>
+    {{ field('expected_restore_at', 'Expected restoration (optional)', errors, values.get('expected_restore_at', ''), 'datetime-local') }}
+    <div class="btn-row"><a class="btn secondary" href="{{ url_for('admin.routes') }}">Cancel</a><button class="btn danger" type="submit">Confirm – disable route</button></div>
+  </form>
+</div>
+{% endblock %}

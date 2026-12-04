@@ -1,0 +1,57 @@
+{% extends "admin/base_admin.html" %}
+{% from "macros.html" import field, csrf, error_for, badge %}
+{% block title %}Shuttles & Drivers{% endblock %}
+{% block content %}
+<h1>Shuttles &amp; Drivers</h1>
+{% if message %}<div class="form-error" role="alert">{{ message }}</div>{% endif %}
+<div class="grid-2">
+<div class="card">
+  <div class="card-head"><h2>Assignments · {{ fmt_date(day) }}</h2>
+    <form method="get" class="row"><label for="date" class="sr-only">Date</label><input id="date" type="date" name="date" value="{{ day }}" style="width:auto"><button class="btn small secondary" type="submit">Show</button></form></div>
+  <div class="table-wrap"><table><thead><tr><th>Time</th><th>Route</th><th>Shuttle</th><th>Driver</th><th></th></tr></thead><tbody>
+  {% for a in assignments %}<tr><td>{{ a.start_time }}–{{ a.end_time }}</td><td>{{ a.route_code }}</td><td>{{ a.vehicle_no }}</td><td>{{ a.driver_name }}</td>
+    <td class="actions"><form method="post" action="{{ url_for('admin.fleet_save', kind='assignment-delete') }}">{{ csrf() }}<input type="hidden" name="id" value="{{ a.id }}"><input type="hidden" name="date" value="{{ day }}"><button class="btn link danger" type="submit" data-confirm="Remove this assignment?">Remove</button></form></td></tr>
+  {% else %}<tr><td colspan="5" class="empty">No assignments for this day.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+<div class="card">
+  <h2>New assignment</h2>
+  {% set e = errors if form == 'assignment' else {} %}{% set v = values if form == 'assignment' else {'service_date': day} %}
+  <form method="post" action="{{ url_for('admin.fleet_save', kind='assignment') }}" novalidate>
+    {{ csrf() }}
+    <div class="inline-fields">
+      <div class="field"><label for="route_id">Route</label><select id="route_id" name="route_id" {% if e.route_id %}aria-invalid="true"{% endif %}><option value="">Choose…</option>{% for r in routes %}<option value="{{ r.id }}" {{ 'selected' if v.route_id == r.id|string }}>{{ r.code }} – {{ r.name }}</option>{% endfor %}</select>{{ error_for('route_id', e) }}</div>
+      {{ field('service_date', 'Date', e, v.service_date, 'date') }}
+      {{ field('start_time', 'Start', e, v.start_time, 'time') }}
+      {{ field('end_time', 'End', e, v.end_time, 'time') }}
+      <div class="field"><label for="shuttle_id">Shuttle</label><select id="shuttle_id" name="shuttle_id" {% if e.shuttle_id %}aria-invalid="true"{% endif %}><option value="">Choose…</option>{% for s in shuttles if s.in_service %}<option value="{{ s.id }}" {{ 'selected' if v.shuttle_id == s.id|string }}>{{ s.vehicle_no }} ({{ s.capacity }} seats)</option>{% endfor %}</select>{{ error_for('shuttle_id', e) }}</div>
+      <div class="field"><label for="driver_id">Driver</label><select id="driver_id" name="driver_id" {% if e.driver_id %}aria-invalid="true"{% endif %}><option value="">Choose…</option>{% for d in drivers if d.is_active %}<option value="{{ d.id }}" {{ 'selected' if v.driver_id == d.id|string }}>{{ d.full_name }}</option>{% endfor %}</select>{{ error_for('driver_id', e) }}</div>
+    </div>
+    <button class="btn green" type="submit">Save assignment</button>
+  </form>
+</div>
+</div>
+<div class="grid-2">
+<div class="card">
+  <h2>Shuttles</h2>
+  <div class="table-wrap"><table><thead><tr><th>Vehicle</th><th>Seats</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for s in shuttles %}<tr><td>{{ s.vehicle_no }}</td><td>{{ s.capacity }}</td><td>{{ badge('ACTIVE' if s.in_service else 'DISABLED', 'In service' if s.in_service else 'Out of service') }}</td>
+    <td class="actions"><form method="post" action="{{ url_for('admin.fleet_save', kind='shuttle') }}">{{ csrf() }}<input type="hidden" name="id" value="{{ s.id }}"><input type="hidden" name="vehicle_no" value="{{ s.vehicle_no }}"><input type="hidden" name="capacity" value="{{ s.capacity }}">{% if not s.in_service %}<input type="hidden" name="in_service" value="1">{% endif %}<button class="btn link" type="submit">{{ 'Mark out of service' if s.in_service else 'Return to service' }}</button></form></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% set e = errors if form == 'shuttle' else {} %}
+  <form method="post" action="{{ url_for('admin.fleet_save', kind='shuttle') }}" class="inline-fields" style="margin-top:.75rem" novalidate>{{ csrf() }}<input type="hidden" name="in_service" value="1">
+    {{ field('vehicle_no', 'Vehicle number', e, values.vehicle_no if form == 'shuttle' else '') }}{{ field('capacity', 'Capacity', e, values.capacity if form == 'shuttle' else '', 'number', attrs='min="1" max="100"') }}
+    <div class="field" style="align-self:end"><button class="btn secondary" type="submit">+ Add shuttle</button></div></form>
+</div>
+<div class="card">
+  <h2>Drivers</h2>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for d in drivers %}<tr><td>{{ d.full_name }}</td><td>{{ d.phone }}</td><td>{{ badge('ACTIVE' if d.is_active else 'DISABLED', 'Active' if d.is_active else 'Inactive') }}</td>
+    <td class="actions"><form method="post" action="{{ url_for('admin.fleet_save', kind='driver') }}">{{ csrf() }}<input type="hidden" name="id" value="{{ d.id }}"><input type="hidden" name="full_name" value="{{ d.full_name }}"><input type="hidden" name="phone" value="{{ d.phone }}">{% if not d.is_active %}<input type="hidden" name="is_active" value="1">{% endif %}<button class="btn link" type="submit">{{ 'Deactivate' if d.is_active else 'Reactivate' }}</button></form></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% set e = errors if form == 'driver' else {} %}
+  <form method="post" action="{{ url_for('admin.fleet_save', kind='driver') }}" class="inline-fields" style="margin-top:.75rem" novalidate>{{ csrf() }}<input type="hidden" name="is_active" value="1">
+    {{ field('full_name', 'Driver name', e, values.full_name if form == 'driver' else '') }}{{ field('phone', 'Phone', e, values.phone if form == 'driver' else '', 'tel') }}
+    <div class="field" style="align-self:end"><button class="btn secondary" type="submit">+ Add driver</button></div></form>
+</div>
+</div>
+{% endblock %}
